@@ -1,0 +1,43 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Checkout</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+<div class="container mt-5">
+<h3>Checkout</h3>
+<p>Total: ₹{{ total }}</p>
+
+<form id="razorpay-form" method="POST" action="{% url 'payment' %}">
+{% csrf_token %}
+<input type="hidden" name="order_id" value="{{ payment_order.id }}">
+<a href="{% url 'payment_success' %}" class="btn btn-success">Pay Now</a>
+
+</form>
+
+<script>
+var options = {
+    "key": "{{ RAZORPAY_KEY_ID }}",
+    "amount": "{{ payment_order.amount }}",
+    "currency": "{{ payment_order.currency }}",
+    "name": "E-Shop",
+    "description": "Test Transaction",
+    "order_id": "{{ payment_order.id }}",
+    "handler": function (response){
+        document.getElementById('razorpay-form').submit();
+    },
+    "theme": {"color": "#0d6efd"}
+};
+var rzp1 = new Razorpay(options);
+document.getElementById('rzp-button').onclick = function(e){
+    e.preventDefault();
+    rzp1.open();
+}
+</script>
+</div>
+</body>
+</html>
